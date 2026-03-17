@@ -2,6 +2,10 @@ package com.example.store;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.RestTemplate;
@@ -11,12 +15,22 @@ import com.example.model.Devices;
 
 @Controller
 public class Store {
+
+	@LoadBalanced
+	@Bean
+	RestTemplate restTemplate() {
+		return new RestTemplate();
+	}
+
 	private Devices listOfDevices;
 	@RequestMapping("/")
 	public String home()
 	{
 		return "home";
 	}
+
+	@Autowired
+	RestTemplate restTemplate;
 	
 	@RequestMapping("/samsung")
 	public ModelAndView samsung()
@@ -36,8 +50,8 @@ public class Store {
 	public ModelAndView apple()
 	{
 		ModelAndView mv=new ModelAndView("apple");
-		RestTemplate rt=new RestTemplate();
-		listOfDevices=rt.getForObject("http://localhost:8086/samsung", Devices.class);
+//		RestTemplate rt=new RestTemplate();
+		listOfDevices=restTemplate.getForObject("http://APPLE/apple/devices", Devices.class);
 		mv.addObject("devices",listOfDevices);
 				return mv;
 	}
